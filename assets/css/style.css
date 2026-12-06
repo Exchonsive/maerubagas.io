@@ -111,8 +111,25 @@ section.section-reveal {
     padding: var(--space-md) 0;
     background: linear-gradient(to bottom, rgba(10, 10, 10, 0.95), transparent);
     backdrop-filter: blur(8px);
-    transition: all var(--duration-base) var(--ease-out);
-    will-change: background, backdrop-filter, box-shadow;
+    transition: background 300ms var(--ease-out), backdrop-filter 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+    will-change: transform, background, backdrop-filter, box-shadow;
+}
+
+.nav.is-hidden {
+    pointer-events: none;
+}
+
+.nav.is-peek {
+    pointer-events: auto;
+}
+
+.nav-reveal-zone {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 18px;
+    z-index: 1001;
 }
 
 .nav-container {
@@ -351,7 +368,7 @@ section.section-reveal {
    Education Section
    =================================== */
 .education {
-    padding: var(--space-4xl) var(--space-lg);
+    padding: var(--space-2xl) var(--space-lg) var(--space-4xl);
     background-color: var(--surface);
 }
 
@@ -361,7 +378,7 @@ section.section-reveal {
 }
 
 .education-grid {
-    margin-top: var(--space-3xl);
+    margin-top: var(--space-xl);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: var(--space-lg);
@@ -496,10 +513,10 @@ section.section-reveal {
     height: 100vh;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     overflow: hidden;
     will-change: transform;
-    padding-top: var(--space-xl);
+    padding: clamp(40px, 7vh, 64px) 0 20px;
 }
 
 .projects-container {
@@ -516,11 +533,13 @@ section.section-reveal {
     left: 0;
     right: auto;
     z-index: 60;
-    margin-bottom: var(--space-xl);
+    margin-bottom: clamp(8px, 1.5vh, 14px);
     max-width: 100%;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.15;
     word-wrap: break-word;
     overflow-wrap: break-word;
-    padding-top: var(--space-md);
+    padding-top: 0;
 }
 
 .projects-scroll-container {
@@ -532,7 +551,7 @@ section.section-reveal {
 
 .projects-track {
     display: flex;
-    gap: var(--space-xl);
+    gap: 32px;
     padding: 0 var(--space-lg) var(--space-lg) var(--space-lg);
     will-change: transform;
     transform-origin: 0 0;
@@ -545,7 +564,7 @@ section.section-reveal {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    width: min(380px, 85vw);
+    width: min(320px, 82vw);
     flex-shrink: 0;
     transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     position: relative;
@@ -568,7 +587,7 @@ section.section-reveal {
 
 .project-image {
     width: 100%;
-    height: 200px;
+    height: 132px;
     overflow: hidden;
     background: #000;
     flex-shrink: 0;
@@ -589,12 +608,12 @@ section.section-reveal {
 }
 
 .project-content {
-    padding: var(--space-md);
+    padding: 16px;
     background: transparent;
 }
 
 .project-content h3 {
-    font-size: 22px;
+    font-size: 18px;
     font-weight: 700;
     margin-bottom: var(--space-xs);
     color: #ffffff;
@@ -611,8 +630,8 @@ section.section-reveal {
 
 .project-description {
     color: #c5c5c5;
-    font-size: 14px;
-    line-height: 1.65;
+    font-size: 12px;
+    line-height: 1.5;
     margin-bottom: var(--space-sm);
     font-weight: 400;
 }
@@ -773,7 +792,7 @@ section.section-reveal {
     }
 
     .project-card {
-        width: min(380px, 80vw);
+        width: min(300px, 80vw);
     }
 
     .projects-container .section-title {
@@ -951,11 +970,11 @@ section.section-reveal {
     }
 
     .project-image {
-        height: 180px;
+        height: 160px;
     }
 
     .project-content {
-        padding: var(--space-md);
+        padding: 18px;
     }
 
     .project-content h3 {

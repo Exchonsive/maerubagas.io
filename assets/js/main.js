@@ -76,8 +76,69 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Enhanced navbar background on scroll with blur effect
     const nav = document.querySelector('.nav');
+    const navRevealZone = document.querySelector('.nav-reveal-zone');
+    const homeSection = document.querySelector('#home');
+    let scrollPosition = window.scrollY;
+
+    const updateNavbarVisibility = () => {
+        const homeExitStart = Math.max(0, homeSection.offsetHeight - nav.offsetHeight);
+        const navbarEngaged = nav.matches(':hover') || nav.contains(document.activeElement);
+        const revealZoneEngaged = navRevealZone.matches(':hover');
+
+        if (navbarEngaged || revealZoneEngaged) {
+            nav.classList.remove('is-hidden');
+            nav.classList.add('is-peek');
+            gsap.to(nav, { yPercent: 0, duration: 0.45, ease: 'power3.out', overwrite: true });
+            return;
+        }
+
+        nav.classList.remove('is-peek');
+        const exitProgress = Math.min(1, Math.max(0,
+            (scrollPosition - homeExitStart) / Math.max(1, nav.offsetHeight)
+        ));
+
+        if (scrollPosition <= homeExitStart) {
+            nav.classList.remove('is-hidden');
+            gsap.set(nav, { yPercent: 0 });
+        } else if (exitProgress < 1) {
+            nav.classList.remove('is-hidden');
+            gsap.set(nav, { yPercent: -exitProgress * 100 });
+        } else {
+            if (nav.classList.contains('is-hidden')) {
+                gsap.set(nav, { yPercent: -100 });
+            } else {
+                nav.classList.add('is-hidden');
+                gsap.to(nav, { yPercent: -100, duration: 0.45, ease: 'power3.in', overwrite: true });
+            }
+        }
+    };
+
+    navRevealZone.addEventListener('pointerenter', () => {
+        nav.classList.remove('is-hidden');
+        nav.classList.add('is-peek');
+        gsap.to(nav, { yPercent: 0, duration: 0.45, ease: 'power3.out', overwrite: true });
+    });
+    navRevealZone.addEventListener('pointerleave', () => {
+        requestAnimationFrame(updateNavbarVisibility);
+    });
+    nav.addEventListener('pointerleave', () => {
+        requestAnimationFrame(updateNavbarVisibility);
+    });
+    nav.addEventListener('focusin', () => {
+        nav.classList.remove('is-hidden');
+        nav.classList.add('is-peek');
+        gsap.to(nav, { yPercent: 0, duration: 0.45, ease: 'power3.out', overwrite: true });
+    });
+    nav.addEventListener('focusout', () => {
+        requestAnimationFrame(updateNavbarVisibility);
+    });
+
+    updateNavbarVisibility();
 
     lenis.on('scroll', ({ scroll }) => {
+        scrollPosition = scroll;
+        updateNavbarVisibility();
+
         if (scroll > 50) {
             nav.style.background = 'rgba(10, 10, 10, 0.98)';
             nav.style.backdropFilter = 'blur(16px)';

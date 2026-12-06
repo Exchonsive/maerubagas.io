@@ -43,30 +43,11 @@
             overflow: hidden;
         }
 
-        .projects-wrapper {
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            overflow: hidden;
-            will-change: transform;
-        }
-
         .projects-container {
             width: 100%;
             max-width: 100%;
             padding: 0 var(--space-lg);
             position: relative;
-        }
-
-        .projects-container .section-title {
-            position: relative;
-            top: 0;
-            left: 0;
-            z-index: 10;
-            margin-bottom: var(--space-xl);
         }
 
         .projects-scroll-container {
@@ -85,13 +66,12 @@
 
         .projects-grid {
             display: flex;
-            gap: var(--space-xl);
+            gap: 32px;
             flex-shrink: 0;
         }
 
         .project-card {
             flex-shrink: 0;
-            width: min(400px, 90vw);
             transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
@@ -185,6 +165,7 @@
             </div>
         </div>
     </nav>
+    <div class="nav-reveal-zone" aria-hidden="true"></div>
 
     <!-- Hero Section -->
     <section id="home" class="hero">
@@ -595,90 +576,100 @@
         document.addEventListener('DOMContentLoaded', () => {
             const projectsSection = document.querySelector('.projects');
             const projectsWrapper = document.querySelector('.projects-wrapper');
+            const projectsScrollContainer = document.querySelector('.projects-scroll-container');
             const projectsTrack = document.querySelector('.projects-track');
             const projectCards = document.querySelectorAll('.project-card');
+            const contactSection = document.querySelector('.contact');
             const footer = document.querySelector('.footer');
 
             if (!projectsSection || !projectsTrack || projectCards.length === 0) return;
 
-            // Hide footer initially
-            if (footer) {
-                footer.style.opacity = '0';
-                footer.style.visibility = 'hidden';
-                footer.style.transition = 'opacity 0.5s ease, visibility 0.5s ease';
-            }
+            const configureProjectsSlider = () => {
+                const existingTrigger = ScrollTrigger.getById('projects-scroll');
+                if (existingTrigger) existingTrigger.kill();
+                gsap.killTweensOf(projectsTrack);
+                gsap.set(projectsSection, { clearProps: 'backgroundColor' });
+                gsap.set(projectsWrapper, { clearProps: 'opacity' });
+                gsap.set(projectsTrack, { x: 0 });
 
-            // Check if mobile view
-            const isMobile = window.innerWidth <= 768;
-
-            if (isMobile) {
-                // Mobile: Disable horizontal scroll, show cards vertically
-                projectsSection.style.height = 'auto';
-                projectsWrapper.style.position = 'relative';
-                projectsWrapper.style.height = 'auto';
-                projectsTrack.style.flexDirection = 'column';
-
-                // Show footer immediately on mobile
-                if (footer) {
-                    footer.style.opacity = '1';
-                    footer.style.visibility = 'visible';
+                if (window.innerWidth <= 768) {
+                    projectsSection.style.height = 'auto';
+                    projectsWrapper.style.position = 'relative';
+                    projectsWrapper.style.height = 'auto';
+                    projectsTrack.style.flexDirection = 'column';
+                    if (contactSection) contactSection.style.marginTop = '0';
+                    if (footer) {
+                        footer.style.opacity = '1';
+                        footer.style.visibility = 'visible';
+                    }
+                    return;
                 }
-            } else {
-                // Desktop: Horizontal scroll with GSAP
-                // Calculate dimensions
-                const cardWidth = projectCards[0].getBoundingClientRect().width;
-                const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--space-xl')) || 48;
 
-                // Total width of all cards with gaps between them
-                const totalWidth = cardWidth * projectCards.length + gap * (projectCards.length - 1);
-                const viewportWidth = window.innerWidth;
+                projectsSection.style.height = '100vh';
+                projectsWrapper.style.position = 'sticky';
+                projectsWrapper.style.height = '100vh';
+                projectsTrack.style.flexDirection = 'row';
 
-                // Calculate scroll distance so LAST CARD CENTER reaches VIEWPORT CENTER
-                const scrollDistance = totalWidth - viewportWidth + cardWidth + gap * 2;
+                const scrollDistance = Math.max(0,
+                    projectsTrack.scrollWidth - projectsScrollContainer.clientWidth
+                );
+                if (scrollDistance === 0) {
+                    if (contactSection) contactSection.style.marginTop = '0';
+                    if (footer) {
+                        footer.style.opacity = '1';
+                        footer.style.visibility = 'visible';
+                    }
+                    return;
+                }
 
-                // Set section height - add extra space for title
-                projectsSection.style.height = `${scrollDistance + 200}px`;
+                const holdDistance = window.innerHeight;
+                const sliderProgress = scrollDistance / (scrollDistance + holdDistance);
+                if (contactSection) contactSection.style.marginTop = `-${holdDistance}px`;
 
-                // GSAP horizontal scroll animation
+                if (footer) {
+                    footer.style.opacity = '0';
+                    footer.style.visibility = 'hidden';
+                    footer.style.transition = 'opacity 0.5s ease, visibility 0.5s ease';
+                }
+
+                let lastActiveIndex = -1;
                 const tl = gsap.timeline({
                     scrollTrigger: {
                         trigger: projectsSection,
                         pin: true,
                         pinSpacing: true,
                         start: 'top top',
-                        end: `+=${scrollDistance}`,
-                        scrub: 1,
+                        end: `+=${scrollDistance + holdDistance}`,
+                        scrub: 1.2,
                         snap: {
-                            snapTo: 1 / (projectCards.length - 1),
-                            duration: { min: 0.3, max: 0.6 },
+                            snapTo: (progress) => {
+                                const sliderPosition = Math.min(progress, sliderProgress);
+                                const cardProgress = sliderPosition / sliderProgress;
+                                const snappedCardProgress = Math.round(cardProgress * (projectCards.length - 1)) / (projectCards.length - 1);
+                                return snappedCardProgress * sliderProgress;
+                            },
+                            duration: { min: 0.4, max: 0.8 },
                             ease: 'power1.inOut'
                         },
                         onUpdate: (self) => {
-                            const progress = self.progress;
-                            const activeIndex = Math.round(progress * (projectCards.length - 1));
+                            const cardProgress = Math.min(self.progress, sliderProgress) / sliderProgress;
+                            const activeIndex = Math.round(cardProgress * (projectCards.length - 1));
+                            if (activeIndex === lastActiveIndex) return;
+                            lastActiveIndex = activeIndex;
 
                             projectCards.forEach((card, i) => {
                                 const distance = Math.abs(i - activeIndex);
-
-                                if (distance === 0) {
-                                    card.classList.add('active');
-                                    gsap.to(card, { opacity: 1, scale: 1, duration: 0.3 });
-                                } else {
-                                    card.classList.remove('active');
-                                    if (distance === 1) {
-                                        gsap.to(card, { opacity: 0.8, scale: 0.98, duration: 0.3 });
-                                    } else {
-                                        gsap.to(card, { opacity: 0.6, scale: 0.96, duration: 0.3 });
-                                    }
-                                }
+                                card.classList.toggle('active', distance === 0);
+                                gsap.to(card, {
+                                    opacity: distance === 0 ? 1 : distance === 1 ? 0.88 : 0.76,
+                                    scale: distance === 0 ? 1 : distance === 1 ? 0.98 : 0.96,
+                                    duration: 0.35,
+                                    ease: 'power2.out',
+                                    overwrite: 'auto'
+                                });
                             });
                         },
                         onLeave: () => {
-                            // Keep all cards visible when leaving section
-                            projectCards.forEach(card => {
-                                gsap.to(card, { opacity: 1, scale: 1, duration: 0.3 });
-                            });
-                            // Show footer
                             if (footer) {
                                 footer.style.opacity = '1';
                                 footer.style.visibility = 'visible';
@@ -711,17 +702,16 @@
                             // Reapply animation state
                             const st = ScrollTrigger.getById('projects-scroll');
                             if (st) {
-                                const progress = st.progress;
-                                const activeIndex = Math.round(progress * (projectCards.length - 1));
+                                const cardProgress = Math.min(st.progress, sliderProgress) / sliderProgress;
+                                const activeIndex = Math.round(cardProgress * (projectCards.length - 1));
+                                lastActiveIndex = activeIndex;
                                 projectCards.forEach((card, i) => {
                                     const distance = Math.abs(i - activeIndex);
-                                    if (distance === 0) {
-                                        gsap.set(card, { opacity: 1, scale: 1 });
-                                    } else if (distance === 1) {
-                                        gsap.set(card, { opacity: 0.6, scale: 0.95 });
-                                    } else {
-                                        gsap.set(card, { opacity: 0.3, scale: 0.9 });
-                                    }
+                                    card.classList.toggle('active', distance === 0);
+                                    gsap.set(card, {
+                                        opacity: distance === 0 ? 1 : distance === 1 ? 0.88 : 0.76,
+                                        scale: distance === 0 ? 1 : distance === 1 ? 0.98 : 0.96
+                                    });
                                 });
                             }
                         }
@@ -729,51 +719,29 @@
                     id: 'projects-scroll'
                 });
 
-                // Animate the track
                 tl.to(projectsTrack, {
                     x: -scrollDistance,
+                    duration: scrollDistance,
                     ease: 'none'
-                });
-            }
+                }).to(projectsSection, {
+                    backgroundColor: 'rgba(26, 26, 26, 0)',
+                    duration: holdDistance,
+                    ease: 'none'
+                }, `+=0`).to(projectsWrapper, {
+                    opacity: 0,
+                    duration: holdDistance,
+                    ease: 'none'
+                }, `-=${holdDistance}`);
+            };
 
-            // Responsive recalculation
+            configureProjectsSlider();
+
             let resizeTimer;
             window.addEventListener('resize', () => {
                 clearTimeout(resizeTimer);
                 resizeTimer = setTimeout(() => {
-                    const newIsMobile = window.innerWidth <= 768;
-
-                    if (newIsMobile) {
-                        // Switch to mobile layout
-                        projectsSection.style.height = 'auto';
-                        projectsWrapper.style.position = 'relative';
-                        projectsWrapper.style.height = 'auto';
-                        projectsTrack.style.flexDirection = 'column';
-                        projectsTrack.style.transform = 'none';
-
-                        // Show footer
-                        if (footer) {
-                            footer.style.opacity = '1';
-                            footer.style.visibility = 'visible';
-                        }
-
-                        // Kill ScrollTrigger instances
-                        ScrollTrigger.getAll().forEach(st => st.kill());
-                    } else {
-                        // Recalculate for desktop
-                        const newCardWidth = projectCards[0].getBoundingClientRect().width;
-                        const newGap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--space-xl')) || 48;
-                        const newTotalWidth = newCardWidth * projectCards.length + gap * (projectCards.length - 1);
-                        const newViewportWidth = window.innerWidth;
-                        const newScrollDistance = newTotalWidth - (newCardWidth / 2) - (newViewportWidth / 2) + (newViewportWidth * 0.3);
-
-                        projectsSection.style.height = `${newScrollDistance}px`;
-                        projectsWrapper.style.position = 'sticky';
-                        projectsWrapper.style.height = '100vh';
-                        projectsTrack.style.flexDirection = 'row';
-
-                        ScrollTrigger.refresh();
-                    }
+                    configureProjectsSlider();
+                    ScrollTrigger.refresh();
                 }, 150);
             });
         });
