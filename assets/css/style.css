@@ -411,6 +411,7 @@ section.section-reveal {
    =================================== */
 .work {
     padding: var(--space-4xl) var(--space-lg);
+    margin-bottom: var(--space-2xl);
 }
 
 .work-container {
@@ -485,6 +486,7 @@ section.section-reveal {
     position: relative;
     background-color: var(--surface);
     overflow: hidden;
+    z-index: 50;
     /* Height will be set dynamically via JS */
 }
 
@@ -493,39 +495,45 @@ section.section-reveal {
     top: 0;
     height: 100vh;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: center;
     overflow: hidden;
     will-change: transform;
+    padding-top: var(--space-xl);
 }
 
 .projects-container {
     width: 100%;
-    max-width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
     padding: 0 var(--space-lg);
     position: relative;
 }
 
 .projects-container .section-title {
-    position: absolute;
-    top: var(--space-xl);
-    left: var(--space-lg);
-    z-index: 10;
-    margin-bottom: 0;
-    padding-right: var(--space-lg);
-    max-width: calc(100% - var(--space-lg) * 2);
+    position: relative;
+    top: 0;
+    left: 0;
+    right: auto;
+    z-index: 60;
+    margin-bottom: var(--space-xl);
+    max-width: 100%;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    padding-top: var(--space-md);
 }
 
 .projects-scroll-container {
     position: relative;
     width: 100%;
     overflow-x: hidden;
-    padding-top: calc(var(--space-3xl) + 48px);
+    padding-top: 0;
 }
 
 .projects-track {
     display: flex;
     gap: var(--space-xl);
-    padding: var(--space-lg) var(--space-lg);
+    padding: 0 var(--space-lg) var(--space-lg) var(--space-lg);
     will-change: transform;
     transform-origin: 0 0;
 }
@@ -659,6 +667,7 @@ section.section-reveal {
    =================================== */
 .contact {
     padding: var(--space-4xl) var(--space-lg);
+    margin-top: 0;
 }
 
 .contact-container {
@@ -721,6 +730,8 @@ section.section-reveal {
 .footer {
     padding: var(--space-xl) var(--space-lg);
     border-top: 1px solid var(--border);
+    position: relative;
+    z-index: 100;
 }
 
 .footer-container {
@@ -762,7 +773,13 @@ section.section-reveal {
     }
 
     .project-card {
-        grid-column: span 1;
+        width: min(380px, 80vw);
+    }
+
+    .projects-container .section-title {
+        font-size: 36px;
+        white-space: normal;
+        word-wrap: break-word;
     }
 }
 
@@ -780,23 +797,26 @@ section.section-reveal {
 
     .nav-container {
         padding: 0 var(--space-md);
+        flex-wrap: wrap;
     }
 
     .nav-links {
-        gap: var(--space-md);
+        gap: var(--space-sm);
+        flex-wrap: wrap;
+        justify-content: center;
     }
 
     .nav-link {
-        font-size: 13px;
+        font-size: 12px;
     }
 
     .hero {
         min-height: auto;
-        padding: calc(var(--space-2xl) + 60px) var(--space-md) var(--space-2xl);
+        padding: calc(var(--space-3xl) + 60px) var(--space-md) var(--space-2xl);
     }
 
     .hero-title {
-        font-size: 36px;
+        font-size: 32px;
         margin-bottom: var(--space-md);
     }
 
@@ -827,13 +847,16 @@ section.section-reveal {
     .about,
     .work,
     .education,
-    .projects,
     .contact {
-        padding: var(--space-2xl) var(--space-md);
+        padding: var(--space-3xl) var(--space-md);
+    }
+
+    .projects {
+        padding: var(--space-3xl) var(--space-md) !important;
     }
 
     .section-title {
-        font-size: 32px;
+        font-size: 28px;
         margin-bottom: var(--space-lg);
     }
 
@@ -882,34 +905,57 @@ section.section-reveal {
         font-size: 13px;
     }
 
+    /* Mobile Projects Section */
     .projects-wrapper {
-        position: relative;
-        height: auto;
+        position: relative !important;
+        height: auto !important;
+        padding: var(--space-lg) 0;
     }
 
     .projects-container {
-        padding: var(--space-2xl) var(--space-md);
+        padding: 0 var(--space-md);
+    }
+
+    .projects-container .section-title {
+        position: relative !important;
+        top: 0 !important;
+        left: 0 !important;
+        margin-bottom: var(--space-xl);
+        white-space: normal;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    .projects-scroll-container {
+        padding-top: 0 !important;
     }
 
     .projects-track {
-        flex-direction: column;
+        flex-direction: column !important;
+        gap: var(--space-lg) !important;
+        padding: 0 !important;
+        transform: none !important;
     }
 
     .projects-grid {
         flex-direction: column;
+        gap: var(--space-lg);
     }
 
-        .project-card {
-            min-width: 100%;
-            max-width: 100%;
-        }
+    .project-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
 
-        .project-image {
-        height: 150px;
+    .project-image {
+        height: 180px;
     }
 
     .project-content {
-        padding: var(--space-sm);
+        padding: var(--space-md);
     }
 
     .project-content h3 {
@@ -938,7 +984,7 @@ section.section-reveal {
 
 @media (max-width: 480px) {
     .hero-title {
-        font-size: 28px;
+        font-size: 26px;
     }
 
     .hero-description {
@@ -950,15 +996,19 @@ section.section-reveal {
     }
 
     .section-title {
-        font-size: 28px;
+        font-size: 24px;
+    }
+
+    .nav-container {
+        padding: 0 var(--space-sm);
     }
 
     .nav-links {
-        gap: var(--space-sm);
+        gap: 8px;
     }
 
     .nav-link {
-        font-size: 12px;
+        font-size: 11px;
     }
 
     .contact-link {
@@ -967,7 +1017,7 @@ section.section-reveal {
     }
 
     .project-image {
-        height: 140px;
+        height: 160px;
     }
 
     .project-content h3 {
@@ -989,6 +1039,14 @@ section.section-reveal {
     .project-link {
         font-size: 13px;
         padding: 8px 16px;
+    }
+
+    .about,
+    .work,
+    .education,
+    .projects,
+    .contact {
+        padding: var(--space-2xl) var(--space-sm);
     }
 }
 

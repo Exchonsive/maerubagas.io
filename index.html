@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <meta name="description" content="Maeru Bagas Trisoko - AI/ML Engineer with 5 years experience in production digitization, deep learning, NLP, and computer vision.">
     <title>Maeru Bagas Trisoko - AI/ML Engineer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,7 +48,8 @@
             top: 0;
             height: 100vh;
             display: flex;
-            align-items: center;
+            flex-direction: column;
+            justify-content: center;
             overflow: hidden;
             will-change: transform;
         }
@@ -58,24 +62,24 @@
         }
 
         .projects-container .section-title {
-            position: absolute;
-            top: var(--space-xl);
-            left: var(--space-lg);
+            position: relative;
+            top: 0;
+            left: 0;
             z-index: 10;
-            margin-bottom: 0;
+            margin-bottom: var(--space-xl);
         }
 
         .projects-scroll-container {
             position: relative;
             width: 100%;
             overflow: visible;
-            padding-top: calc(var(--space-3xl) + 48px);
+            padding-top: 0;
         }
 
         .projects-track {
             display: flex;
             gap: var(--space-xl);
-            padding: var(--space-lg) var(--space-lg);
+            padding: 0 var(--space-lg) var(--space-lg) var(--space-lg);
             will-change: transform;
         }
 
@@ -593,107 +597,183 @@
             const projectsWrapper = document.querySelector('.projects-wrapper');
             const projectsTrack = document.querySelector('.projects-track');
             const projectCards = document.querySelectorAll('.project-card');
+            const footer = document.querySelector('.footer');
 
             if (!projectsSection || !projectsTrack || projectCards.length === 0) return;
 
-            // Calculate dimensions
-            const cardWidth = projectCards[0].getBoundingClientRect().width;
-            const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--space-xl')) || 48;
+            // Hide footer initially
+            if (footer) {
+                footer.style.opacity = '0';
+                footer.style.visibility = 'hidden';
+                footer.style.transition = 'opacity 0.5s ease, visibility 0.5s ease';
+            }
 
-            // Total width of all cards with gaps between them
-            const totalWidth = cardWidth * projectCards.length + gap * (projectCards.length - 1);
-            const viewportWidth = window.innerWidth;
+            // Check if mobile view
+            const isMobile = window.innerWidth <= 768;
 
-            // Calculate scroll distance so LAST CARD CENTER reaches VIEWPORT CENTER
-            // Formula: totalWidth - (cardWidth/2) - (viewportWidth/2)
-            const scrollDistance = totalWidth - (cardWidth / 2) - (viewportWidth / 2);
+            if (isMobile) {
+                // Mobile: Disable horizontal scroll, show cards vertically
+                projectsSection.style.height = 'auto';
+                projectsWrapper.style.position = 'relative';
+                projectsWrapper.style.height = 'auto';
+                projectsTrack.style.flexDirection = 'column';
 
-            // Set section height
-            projectsSection.style.height = `${scrollDistance}px`;
+                // Show footer immediately on mobile
+                if (footer) {
+                    footer.style.opacity = '1';
+                    footer.style.visibility = 'visible';
+                }
+            } else {
+                // Desktop: Horizontal scroll with GSAP
+                // Calculate dimensions
+                const cardWidth = projectCards[0].getBoundingClientRect().width;
+                const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--space-xl')) || 48;
 
-            // GSAP horizontal scroll animation
-            const tl = gsap.timeline({
-                scrollTrigger: {
-                    trigger: projectsSection,
-                    pin: true,
-                    pinSpacing: false,
-                    start: 'top top',
-                    end: `+=${scrollDistance}`,
-                    scrub: 1,
-                    snap: {
-                        snapTo: 1 / (projectCards.length - 1),
-                        duration: { min: 0.3, max: 0.6 },
-                        ease: 'power1.inOut'
-                    },
-                    onUpdate: (self) => {
-                        const progress = self.progress;
-                        const activeIndex = Math.round(progress * (projectCards.length - 1));
+                // Total width of all cards with gaps between them
+                const totalWidth = cardWidth * projectCards.length + gap * (projectCards.length - 1);
+                const viewportWidth = window.innerWidth;
 
-                        projectCards.forEach((card, i) => {
-                            const distance = Math.abs(i - activeIndex);
+                // Calculate scroll distance so LAST CARD CENTER reaches VIEWPORT CENTER
+                const scrollDistance = totalWidth - viewportWidth + cardWidth + gap * 2;
 
-                            if (distance === 0) {
-                                gsap.to(card, { opacity: 1, scale: 1, duration: 0.3 });
-                            } else if (distance === 1) {
-                                gsap.to(card, { opacity: 0.6, scale: 0.95, duration: 0.3 });
-                            } else {
-                                gsap.to(card, { opacity: 0.3, scale: 0.9, duration: 0.3 });
-                            }
-                        });
-                    },
-                    onLeave: () => {
-                        // Keep all cards fully visible and reset position when leaving
-                        projectCards.forEach(card => {
-                            gsap.to(card, { opacity: 1, scale: 1, duration: 0.3 });
-                        });
-                    },
-                    onLeaveBack: () => {
-                        // Reset when scrolling back up
-                        projectCards.forEach(card => {
-                            gsap.to(card, { opacity: 1, scale: 1, duration: 0.3 });
-                        });
-                    },
-                    onEnterBack: () => {
-                        // Reapply animation when scrolling back into section
-                        const st = ScrollTrigger.getById('projects-scroll');
-                        if (st) {
-                            const progress = st.progress;
+                // Set section height - add extra space for title
+                projectsSection.style.height = `${scrollDistance + 200}px`;
+
+                // GSAP horizontal scroll animation
+                const tl = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: projectsSection,
+                        pin: true,
+                        pinSpacing: true,
+                        start: 'top top',
+                        end: `+=${scrollDistance}`,
+                        scrub: 1,
+                        snap: {
+                            snapTo: 1 / (projectCards.length - 1),
+                            duration: { min: 0.3, max: 0.6 },
+                            ease: 'power1.inOut'
+                        },
+                        onUpdate: (self) => {
+                            const progress = self.progress;
                             const activeIndex = Math.round(progress * (projectCards.length - 1));
+
                             projectCards.forEach((card, i) => {
                                 const distance = Math.abs(i - activeIndex);
+
                                 if (distance === 0) {
-                                    gsap.set(card, { opacity: 1, scale: 1 });
-                                } else if (distance === 1) {
-                                    gsap.set(card, { opacity: 0.6, scale: 0.95 });
+                                    card.classList.add('active');
+                                    gsap.to(card, { opacity: 1, scale: 1, duration: 0.3 });
                                 } else {
-                                    gsap.set(card, { opacity: 0.3, scale: 0.9 });
+                                    card.classList.remove('active');
+                                    if (distance === 1) {
+                                        gsap.to(card, { opacity: 0.8, scale: 0.98, duration: 0.3 });
+                                    } else {
+                                        gsap.to(card, { opacity: 0.6, scale: 0.96, duration: 0.3 });
+                                    }
                                 }
                             });
+                        },
+                        onLeave: () => {
+                            // Keep all cards visible when leaving section
+                            projectCards.forEach(card => {
+                                gsap.to(card, { opacity: 1, scale: 1, duration: 0.3 });
+                            });
+                            // Show footer
+                            if (footer) {
+                                footer.style.opacity = '1';
+                                footer.style.visibility = 'visible';
+                            }
+                        },
+                        onLeaveBack: () => {
+                            // Hide footer when scrolling back up
+                            if (footer) {
+                                footer.style.opacity = '0';
+                                footer.style.visibility = 'hidden';
+                            }
+                            // Reset cards
+                            projectCards.forEach(card => {
+                                gsap.to(card, { opacity: 1, scale: 1, duration: 0.3 });
+                            });
+                        },
+                        onEnter: () => {
+                            // Hide footer when entering projects section
+                            if (footer) {
+                                footer.style.opacity = '0';
+                                footer.style.visibility = 'hidden';
+                            }
+                        },
+                        onEnterBack: () => {
+                            // Hide footer when scrolling back into projects
+                            if (footer) {
+                                footer.style.opacity = '0';
+                                footer.style.visibility = 'hidden';
+                            }
+                            // Reapply animation state
+                            const st = ScrollTrigger.getById('projects-scroll');
+                            if (st) {
+                                const progress = st.progress;
+                                const activeIndex = Math.round(progress * (projectCards.length - 1));
+                                projectCards.forEach((card, i) => {
+                                    const distance = Math.abs(i - activeIndex);
+                                    if (distance === 0) {
+                                        gsap.set(card, { opacity: 1, scale: 1 });
+                                    } else if (distance === 1) {
+                                        gsap.set(card, { opacity: 0.6, scale: 0.95 });
+                                    } else {
+                                        gsap.set(card, { opacity: 0.3, scale: 0.9 });
+                                    }
+                                });
+                            }
                         }
-                    }
-                },
-                id: 'projects-scroll'
-            });
+                    },
+                    id: 'projects-scroll'
+                });
 
-            // Animate the track
-            tl.to(projectsTrack, {
-                x: -scrollDistance,
-                ease: 'none'
-            });
+                // Animate the track
+                tl.to(projectsTrack, {
+                    x: -scrollDistance,
+                    ease: 'none'
+                });
+            }
 
             // Responsive recalculation
             let resizeTimer;
             window.addEventListener('resize', () => {
                 clearTimeout(resizeTimer);
                 resizeTimer = setTimeout(() => {
-                    const newCardWidth = projectCards[0].getBoundingClientRect().width;
-                    const newGap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--space-xl')) || 48;
-                    const newTotalWidth = (newCardWidth + newGap) * projectCards.length;
-                    const newViewportWidth = window.innerWidth;
-                    const newScrollDistance = Math.max(100, newTotalWidth - newViewportWidth + newGap);
+                    const newIsMobile = window.innerWidth <= 768;
 
-                    projectsSection.style.height = `${newScrollDistance}px`;
-                    ScrollTrigger.refresh();
+                    if (newIsMobile) {
+                        // Switch to mobile layout
+                        projectsSection.style.height = 'auto';
+                        projectsWrapper.style.position = 'relative';
+                        projectsWrapper.style.height = 'auto';
+                        projectsTrack.style.flexDirection = 'column';
+                        projectsTrack.style.transform = 'none';
+
+                        // Show footer
+                        if (footer) {
+                            footer.style.opacity = '1';
+                            footer.style.visibility = 'visible';
+                        }
+
+                        // Kill ScrollTrigger instances
+                        ScrollTrigger.getAll().forEach(st => st.kill());
+                    } else {
+                        // Recalculate for desktop
+                        const newCardWidth = projectCards[0].getBoundingClientRect().width;
+                        const newGap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--space-xl')) || 48;
+                        const newTotalWidth = newCardWidth * projectCards.length + gap * (projectCards.length - 1);
+                        const newViewportWidth = window.innerWidth;
+                        const newScrollDistance = newTotalWidth - (newCardWidth / 2) - (newViewportWidth / 2) + (newViewportWidth * 0.3);
+
+                        projectsSection.style.height = `${newScrollDistance}px`;
+                        projectsWrapper.style.position = 'sticky';
+                        projectsWrapper.style.height = '100vh';
+                        projectsTrack.style.flexDirection = 'row';
+
+                        ScrollTrigger.refresh();
+                    }
                 }, 150);
             });
         });
