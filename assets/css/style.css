@@ -330,6 +330,18 @@ section.section-reveal {
     margin-bottom: var(--space-xl);
 }
 
+.section-title.title-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+    will-change: opacity, transform;
+}
+
+.section-title.title-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
 .about-text {
     display: flex;
     flex-direction: column;

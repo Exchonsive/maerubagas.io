@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Section reveal animation (clip-path wipe effect)
-    const revealSections = document.querySelectorAll('section:not(#home)');
+    const revealSections = document.querySelectorAll('section:not(#home):not(#education):not(#work)');
     const sectionObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting && !entry.target.classList.contains('section-reveal')) {
@@ -165,6 +165,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     revealSections.forEach(section => {
         sectionObserver.observe(section);
+    });
+
+    const animatedHeadings = document.querySelectorAll('#education .section-title, #work .section-title');
+    const headingObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px 160px 0px'
+    });
+
+    animatedHeadings.forEach(heading => {
+        heading.classList.add('title-reveal');
+        const bounds = heading.getBoundingClientRect();
+        if (bounds.top < window.innerHeight && bounds.bottom > 0) {
+            heading.classList.add('is-visible');
+        } else {
+            headingObserver.observe(heading);
+        }
     });
 
     // Smooth fade-in animation for elements with better timing
